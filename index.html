@@ -1,0 +1,774 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebOS 2.1</title>
+
+<style>
+* { box-sizing:border-box; }
+
+:root {
+  --accent:#4deaff;
+  --panel:#10243df5;
+}
+
+body {
+  margin:0;
+  height:100dvh;
+  overflow:hidden;
+  color:white;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#061329,#12345b);
+}
+
+.desktop { padding:24px; }
+
+.brand {
+  color:var(--accent);
+  letter-spacing:4px;
+  font-size:32px;
+}
+
+.subtitle { color:#aac8e8; }
+
+.apps {
+  display:grid;
+  grid-template-columns:repeat(2,90px);
+  gap:15px;
+  margin-top:30px;
+}
+
+.app {
+  text-align:center;
+  padding:14px 5px;
+  border-radius:13px;
+  background:#ffffff15;
+  border:1px solid #ffffff20;
+  cursor:pointer;
+}
+
+.app span { font-size:34px; }
+.app p { font-size:12px; }
+
+.taskbar {
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:65px;
+  background:#07101ff5;
+  border-top:1px solid #35dfff55;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px;
+  z-index:20;
+}
+
+#startButton {
+  background:#153a5c;
+  color:var(--accent);
+  font-weight:bold;
+}
+
+#clock { color:var(--accent); }
+
+#startMenu {
+  display:none;
+  position:absolute;
+  bottom:72px;
+  left:10px;
+  width:230px;
+  padding:15px;
+  background:#10243dfc;
+  border:1px solid var(--accent);
+  border-radius:15px;
+  z-index:30;
+}
+
+.menuItem {
+  width:100%;
+  margin:5px 0;
+  text-align:left;
+  background:#ffffff12;
+}
+
+.window {
+  display:none;
+  position:absolute;
+  top:8%;
+  left:5%;
+  width:90%;
+  max-height:80%;
+  overflow:auto;
+  padding:15px;
+  background:var(--panel);
+  border:1px solid var(--accent);
+  border-radius:14px;
+  box-shadow:0 0 25px #00d9ff50;
+  z-index:5;
+}
+
+.window-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #ffffff25;
+  margin-bottom:12px;
+  cursor:grab;
+  touch-action:none;
+}
+
+.window-header h3 { margin:8px 0 15px; }
+
+button {
+  border:0;
+  border-radius:8px;
+  padding:11px;
+  color:white;
+  background:#1c4567;
+  cursor:pointer;
+}
+
+.close { background:#a83248; }
+
+input, select {
+  width:100%;
+  padding:12px;
+  color:white;
+  background:#07182c;
+  border:1px solid #ffffff35;
+  border-radius:8px;
+  margin:5px 0 12px;
+}
+
+#visor {
+  font-size:27px;
+  text-align:right;
+  color:var(--accent);
+}
+
+#teclas {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:7px;
+}
+
+#teclas button { font-size:17px; }
+
+.calcExtra {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:7px;
+  margin-top:8px;
+}
+
+.calcExtra button { background:#285477; }
+
+#historicoCalc {
+  font-size:13px;
+  color:#b9d8ed;
+  max-height:100px;
+  overflow:auto;
+  margin-top:12px;
+}
+
+#notas {
+  width:100%;
+  height:180px;
+  padding:12px;
+  color:white;
+  background:#07182c;
+  border:1px solid var(--accent);
+  border-radius:8px;
+}
+
+.setting {
+  display:block;
+  width:100%;
+  margin:8px 0;
+}
+
+.financeCard {
+  background:#07182c;
+  border:1px solid #ffffff20;
+  padding:13px;
+  border-radius:10px;
+  margin:8px 0;
+}
+
+.financeCard small { color:#aac8e8; }
+
+#saldo {
+  font-size:27px;
+  color:var(--accent);
+  font-weight:bold;
+  margin:8px 0;
+}
+
+.financeStats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.financeStats .financeCard {
+  font-size:14px;
+}
+
+#entradaTotal { color:#65ffb0; }
+#saidaTotal { color:#ff8296; }
+
+#listaMovimentos {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:12px;
+}
+
+.movimento {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:10px;
+  border-radius:8px;
+  background:#ffffff10;
+  font-size:13px;
+}
+
+.movimento button {
+  background:#a83248;
+  padding:7px;
+}
+
+.positivo { color:#65ffb0; }
+.negativo { color:#ff8296; }
+
+</style>
+</head>
+
+<body>
+
+<div class="desktop">
+  <h1 class="brand">WebOS</h1>
+  <p class="subtitle">Seu computador. Seu mundo.</p>
+
+  <div class="apps">
+    <div class="app" onclick="abrir('calc')">
+      <span>🧮</span><p>Calculadora</p>
+    </div>
+    <div class="app" onclick="abrir('finance')">
+      <span>💰</span><p>Financeiro</p>
+    </div>
+    <div class="app" onclick="abrir('notes')">
+      <span>📝</span><p>Notas</p>
+    </div>
+    <div class="app" onclick="abrir('settings')">
+      <span>⚙️</span><p>Configurações</p>
+    </div>
+  </div>
+</div>
+
+<div id="startMenu">
+  <h3>🌐 WebOS Menu</h3>
+  <button class="menuItem" onclick="abrir('calc')">🧮 Calculadora</button>
+  <button class="menuItem" onclick="abrir('finance')">💰 Controle financeiro</button>
+  <button class="menuItem" onclick="abrir('notes')">📝 Bloco de notas</button>
+  <button class="menuItem" onclick="abrir('settings')">⚙️ Configurações</button>
+  <p style="color:#8ebbdc;font-size:12px">WebOS versão 2.1</p>
+</div>
+
+<div class="taskbar">
+  <button id="startButton" onclick="menu()">⊞ INICIAR</button>
+  <span id="clock">00:00</span>
+</div>
+
+<!-- CALCULADORA -->
+<div class="window" id="calc">
+  <div class="window-header">
+    <h3>🧮 Calculadora avançada</h3>
+    <button class="close" onclick="fechar('calc')">✕</button>
+  </div>
+
+  <input id="visor" value="0" readonly>
+
+  <div id="teclas"></div>
+
+  <div class="calcExtra">
+    <button onclick="operacaoEspecial('sqrt')">√ Raiz quadrada</button>
+    <button onclick="operacaoEspecial('square')">x² Potência</button>
+    <button onclick="porcentagem()">% Porcentagem</button>
+    <button onclick="limparCalc()">AC Limpar</button>
+  </div>
+
+  <h4>Histórico de cálculos</h4>
+  <div id="historicoCalc">Nenhum cálculo ainda.</div>
+</div>
+
+<!-- FINANCEIRO -->
+<div class="window" id="finance">
+  <div class="window-header">
+    <h3>💰 Controle financeiro</h3>
+    <button class="close" onclick="fechar('finance')">✕</button>
+  </div>
+
+  <div class="financeCard">
+    <small>Saldo atual</small>
+    <div id="saldo">R$ 0,00</div>
+  </div>
+
+  <div class="financeStats">
+    <div class="financeCard">
+      <small>Entradas</small>
+      <p id="entradaTotal">R$ 0,00</p>
+    </div>
+    <div class="financeCard">
+      <small>Despesas</small>
+      <p id="saidaTotal">R$ 0,00</p>
+    </div>
+  </div>
+
+  <h4>Nova movimentação</h4>
+
+  <label>Descrição</label>
+  <input id="descricao" placeholder="Ex: Mesada, lanche...">
+
+  <label>Valor (R$)</label>
+  <input id="valor" type="number" min="0.01" step="0.01" placeholder="Ex: 25,50">
+
+  <label>Tipo</label>
+  <select id="tipoMovimento">
+    <option value="entrada">Entrada de dinheiro</option>
+    <option value="saida">Despesa</option>
+  </select>
+
+  <button onclick="adicionarMovimento()" style="width:100%">
+    + Adicionar movimentação
+  </button>
+
+  <h4>Histórico</h4>
+  <div id="listaMovimentos"></div>
+</div>
+
+<!-- NOTAS -->
+<div class="window" id="notes">
+  <div class="window-header">
+    <h3>📝 Bloco de notas</h3>
+    <button class="close" onclick="fechar('notes')">✕</button>
+  </div>
+  <textarea id="notas" placeholder="Escreva aqui..."></textarea>
+  <p id="status">Salvamento automático.</p>
+</div>
+
+<!-- CONFIGURAÇÕES -->
+<div class="window" id="settings">
+  <div class="window-header">
+    <h3>⚙️ Configurações</h3>
+    <button class="close" onclick="fechar('settings')">✕</button>
+  </div>
+  <p>Escolha seu tema:</p>
+  <button class="setting" onclick="tema('azul')">🔵 Azul</button>
+  <button class="setting" onclick="tema('roxo')">🟣 Roxo</button>
+  <button class="setting" onclick="tema('verde')">🟢 Verde</button>
+</div>
+
+<script>
+
+// RELÓGIO
+function atualizarRelogio() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleTimeString("pt-BR");
+}
+atualizarRelogio();
+setInterval(atualizarRelogio,1000);
+
+// MENU
+function menu() {
+  let m = document.getElementById("startMenu");
+  m.style.display = m.style.display === "block" ? "none" : "block";
+}
+
+// JANELAS
+let nivel = 5;
+
+function abrir(id) {
+  document.getElementById("startMenu").style.display = "none";
+  let w = document.getElementById(id);
+  w.style.display = "block";
+  w.style.zIndex = ++nivel;
+  if(id === "finance") atualizarFinanceiro();
+}
+
+function fechar(id) {
+  document.getElementById(id).style.display = "none";
+}
+
+// JANELAS ARRASTÁVEIS
+document.querySelectorAll(".window").forEach(function(w) {
+  let header = w.querySelector(".window-header");
+  let startX, startY, originalX, originalY;
+
+  header.addEventListener("pointerdown",function(e) {
+    if(e.target.closest("button")) return;
+    e.preventDefault();
+    w.style.zIndex = ++nivel;
+
+    let rect = w.getBoundingClientRect();
+    startX = e.clientX;
+    startY = e.clientY;
+    originalX = rect.left;
+    originalY = rect.top;
+
+    header.setPointerCapture(e.pointerId);
+  });
+
+  header.addEventListener("pointermove",function(e) {
+    if(!header.hasPointerCapture(e.pointerId)) return;
+
+    let x = originalX + e.clientX - startX;
+    let y = originalY + e.clientY - startY;
+
+    w.style.left = Math.max(0,Math.min(x,innerWidth-w.offsetWidth))+"px";
+    w.style.top = Math.max(0,Math.min(y,innerHeight-w.offsetHeight))+"px";
+  });
+});
+
+// CALCULADORA
+let visor = document.getElementById("visor");
+let teclas = document.getElementById("teclas");
+let historicoCalc = [];
+
+let botoes = [
+  "7","8","9","÷",
+  "4","5","6","×",
+  "1","2","3","-",
+  "0",".","(",")",
+  "+","=","⌫",""
+];
+
+botoes.forEach(function(t) {
+  let b = document.createElement("button");
+  b.textContent = t || " ";
+  if(!t) b.disabled = true;
+
+  b.onclick = function() {
+    if(t === "=") calcular();
+    else if(t === "⌫") visor.value = visor.value.slice(0,-1) || "0";
+    else adicionarTecla(t);
+  };
+
+  teclas.appendChild(b);
+});
+
+function adicionarTecla(t) {
+  if(visor.value === "Erro") visor.value = "0";
+  if(visor.value === "0" && /^[0-9.]$/.test(t)) {
+    visor.value = t;
+  } else {
+    visor.value += t;
+  }
+}
+
+function limparCalc() {
+  visor.value = "0";
+}
+
+function avaliar(expressao) {
+  let exp = expressao
+    .replace(/×/g,"*")
+    .replace(/÷/g,"/")
+    .replace(/\s/g,"");
+
+  if(!/^[0-9+\-*/().%]+$/.test(exp)) throw Error();
+
+  let tokens = exp.match(/(?:\d+\.?\d*|\.\d+)|[+\-*/()%]/g);
+
+  if(!tokens || tokens.join("") !== exp) throw Error();
+
+  let i = 0;
+
+  function fator() {
+    let t = tokens[i++];
+
+    if(t === "-") return -fator();
+    if(t === "+") return fator();
+
+    let n;
+
+    if(t === "(") {
+      n = soma();
+      if(tokens[i++] !== ")") throw Error();
+    } else {
+      if(!t || !/^(?:\d+\.?\d*|\.\d+)$/.test(t)) throw Error();
+      n = Number(t);
+    }
+
+    while(tokens[i] === "%") {
+      i++;
+      n = n / 100;
+    }
+
+    return n;
+  }
+
+  function produto() {
+    let n = fator();
+
+    while(tokens[i] === "*" || tokens[i] === "/") {
+      let op = tokens[i++];
+      let b = fator();
+      n = op === "*" ? n*b : n/b;
+    }
+
+    return n;
+  }
+
+  function soma() {
+    let n = produto();
+
+    while(tokens[i] === "+" || tokens[i] === "-") {
+      let op = tokens[i++];
+      let b = produto();
+      n = op === "+" ? n+b : n-b;
+    }
+
+    return n;
+  }
+
+  let resultado = soma();
+
+  if(i !== tokens.length || !Number.isFinite(resultado)) throw Error();
+
+  return resultado;
+}
+
+function calcular() {
+  try {
+    let original = visor.value;
+    let resultado = avaliar(original);
+    visor.value = String(Number(resultado.toFixed(8)));
+
+    historicoCalc.unshift(original + " = " + visor.value);
+    historicoCalc = historicoCalc.slice(0,8);
+    atualizarHistoricoCalc();
+  } catch {
+    visor.value = "Erro";
+  }
+}
+
+function valorAtual() {
+  return avaliar(visor.value);
+}
+
+function operacaoEspecial(tipo) {
+  try {
+    let n = valorAtual();
+
+    if(tipo === "sqrt") {
+      if(n < 0) throw Error();
+      n = Math.sqrt(n);
+    }
+
+    if(tipo === "square") {
+      n = n*n;
+    }
+
+    if(!Number.isFinite(n)) throw Error();
+
+    let anterior = visor.value;
+    visor.value = String(Number(n.toFixed(8)));
+    historicoCalc.unshift(anterior + " → " + visor.value);
+    historicoCalc = historicoCalc.slice(0,8);
+    atualizarHistoricoCalc();
+  } catch {
+    visor.value = "Erro";
+  }
+}
+
+function porcentagem() {
+  try {
+    let n = valorAtual() / 100;
+    visor.value = String(Number(n.toFixed(8)));
+  } catch {
+    visor.value = "Erro";
+  }
+}
+
+function atualizarHistoricoCalc() {
+  historicoCalcElement = document.getElementById("historicoCalc");
+  historicoCalcElement.textContent = "";
+
+  if(historicoCalc.length === 0) {
+    historicoCalcElement.textContent = "Nenhum cálculo ainda.";
+    return;
+  }
+
+  historicoCalc.forEach(function(item) {
+    let p = document.createElement("p");
+    p.textContent = item;
+    historicoCalcElement.appendChild(p);
+  });
+}
+
+// NOTAS
+let notas = document.getElementById("notas");
+
+try {
+  notas.value = localStorage.getItem("webos-notas") || "";
+} catch {}
+
+notas.addEventListener("input",function() {
+  try {
+    localStorage.setItem("webos-notas",notas.value);
+    document.getElementById("status").textContent = "Salvo!";
+  } catch {
+    document.getElementById("status").textContent = "Não foi possível salvar.";
+  }
+});
+
+// TEMAS
+function tema(tipo) {
+  let r = document.documentElement;
+
+  let temas = {
+    azul:["#061329","#12345b","#4deaff"],
+    roxo:["#160b2d","#42206b","#d5a0ff"],
+    verde:["#061b16","#10503b","#65ffb0"]
+  };
+
+  let t = temas[tipo];
+
+  document.body.style.background =
+    `linear-gradient(135deg,${t[0]},${t[1]})`;
+
+  r.style.setProperty("--accent",t[2]);
+}
+
+// CONTROLE FINANCEIRO
+let movimentos = [];
+
+try {
+  movimentos = JSON.parse(localStorage.getItem("webos-financas") || "[]");
+  if(!Array.isArray(movimentos)) movimentos = [];
+} catch {
+  movimentos = [];
+}
+
+function dinheiro(valor) {
+  return Number(valor).toLocaleString("pt-BR", {
+    style:"currency",
+    currency:"BRL"
+  });
+}
+
+function salvarMovimentos() {
+  try {
+    localStorage.setItem("webos-financas",JSON.stringify(movimentos));
+  } catch {
+    alert("Não foi possível salvar os dados.");
+  }
+}
+
+function adicionarMovimento() {
+  let descricao = document.getElementById("descricao").value.trim();
+  let valor = Number(document.getElementById("valor").value);
+  let tipo = document.getElementById("tipoMovimento").value;
+
+  if(!descricao) {
+    alert("Digite uma descrição.");
+    return;
+  }
+
+  if(!Number.isFinite(valor) || valor <= 0) {
+    alert("Digite um valor válido.");
+    return;
+  }
+
+  movimentos.unshift({
+    id:Date.now() + Math.random(),
+    descricao:descricao,
+    valor:valor,
+    tipo:tipo,
+    data:new Date().toLocaleDateString("pt-BR")
+  });
+
+  salvarMovimentos();
+
+  document.getElementById("descricao").value = "";
+  document.getElementById("valor").value = "";
+
+  atualizarFinanceiro();
+}
+
+function excluirMovimento(id) {
+  movimentos = movimentos.filter(function(m) {
+    return m.id !== id;
+  });
+
+  salvarMovimentos();
+  atualizarFinanceiro();
+}
+
+function atualizarFinanceiro() {
+  let entradas = movimentos
+    .filter(m => m.tipo === "entrada")
+    .reduce((s,m) => s + Number(m.valor),0);
+
+  let saidas = movimentos
+    .filter(m => m.tipo === "saida")
+    .reduce((s,m) => s + Number(m.valor),0);
+
+  document.getElementById("saldo").textContent = dinheiro(entradas-saidas);
+  document.getElementById("entradaTotal").textContent = dinheiro(entradas);
+  document.getElementById("saidaTotal").textContent = dinheiro(saidas);
+
+  let lista = document.getElementById("listaMovimentos");
+  lista.textContent = "";
+
+  if(movimentos.length === 0) {
+    lista.textContent = "Nenhuma movimentação cadastrada.";
+    return;
+  }
+
+  movimentos.forEach(function(m) {
+    let linha = document.createElement("div");
+    linha.className = "movimento";
+
+    let info = document.createElement("div");
+
+    let nome = document.createElement("strong");
+    nome.textContent = m.descricao;
+
+    let data = document.createElement("div");
+    data.textContent = m.data || "";
+
+    let valor = document.createElement("span");
+    valor.className = m.tipo === "entrada" ? "positivo" : "negativo";
+    valor.textContent =
+      (m.tipo === "entrada" ? "+ " : "- ") + dinheiro(m.valor);
+
+    let excluir = document.createElement("button");
+    excluir.textContent = "✕";
+    excluir.onclick = function() {
+      excluirMovimento(m.id);
+    };
+
+    info.appendChild(nome);
+    info.appendChild(data);
+
+    linha.appendChild(info);
+    linha.appendChild(valor);
+    linha.appendChild(excluir);
+
+    lista.appendChild(linha);
+  });
+}
+
+atualizarFinanceiro();
+
+</script>
+
+</body>
+</html>
